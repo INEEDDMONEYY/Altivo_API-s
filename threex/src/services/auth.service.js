@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken";
+
 import User from "../models/User.js";
 import RefreshToken from "../models/RefreshToken.js";
 import EmailVerification from "../models/EmailVerification.js";
@@ -20,6 +22,16 @@ import {
 import emailService from "./email.service.js";
 
 /**
+ * Build the minimal JWT payload used across access & refresh tokens.
+ * Must match the shape `authenticate.js` expects (`decoded.id`).
+ */
+const buildPayload = (user) => ({
+  id: user._id,
+  email: user.email,
+  role: user.role,
+});
+
+/**
  * REGISTER USER
  */
 const register = async (data) => {
@@ -35,14 +47,8 @@ const register = async (data) => {
     );
   }
 
-  // 2. Hash password
-  const hashedPassword = await hashPassword(password);
-
-  // 3. Create user
-  const user = await User.create({
-    ...data,
-    password: hashedPassword,
-  });
+  // 2. Create user (password hashing is handled by the User pre-save hook)
+  const user = await User.create(data);
 
   // 4. Generate email verification token
   const verificationToken = await EmailVerification.createToken(user._id);
@@ -62,8 +68,8 @@ const register = async (data) => {
 const login = async (data) => {
   const { email, password } = data;
 
-  // 1. Find user
-  const user = await User.findOne({ email });
+  // 1. Find user (password is select:false by default, must opt in)
+  const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
     throw new ApiError(
@@ -83,8 +89,17 @@ const login = async (data) => {
   }
 
   // 3. Generate tokens
-  const accessToken = generateAccessToken(user);
-  const refreshToken = await generateRefreshToken(user);
+  const payload = buildPayload(user);
+  const accessToken = generateAccessToken(payload);
+  const refreshTokenValue = generateRefreshToken(payload);
+
+  // 4. Persist refresh token so it can be validated/rotated later
+  const decoded = jwt.decode(refreshTokenValue);
+  await RefreshToken.create({
+    user: user._id,
+    token: refreshTokenValue,
+    expiresAt: new Date(decoded.exp * 1000),
+  });
 
   return {
     user: {
@@ -93,7 +108,7 @@ const login = async (data) => {
       role: user.role,
     },
     accessToken,
-    refreshToken,
+    refreshToken: refreshTokenValue,
   };
 };
 
@@ -122,7 +137,7 @@ const refreshToken = async (token) => {
     throw new ApiError(statusCodes.UNAUTHORIZED, "User not found");
   }
 
-  const newAccessToken = generateAccessToken(user);
+  const newAccessToken = generateAccessToken(buildPayload(user));
 
   return {
     accessToken: newAccessToken,

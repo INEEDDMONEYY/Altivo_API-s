@@ -32,7 +32,14 @@ const validate = (schema) => {
 
     req.body = result.data.body;
     req.params = result.data.params;
-    req.query = result.data.query;
+
+    // Express 5 exposes req.query as a getter-only property, so it must be
+    // redefined rather than reassigned directly.
+    Object.defineProperty(req, "query", {
+      value: result.data.query,
+      writable: true,
+      configurable: true,
+    });
 
     next();
   };
