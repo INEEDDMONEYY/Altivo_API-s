@@ -1,7 +1,7 @@
 import express from "express";
-import validate from "../../middleware/validate.js";
-import authenticate from "../../middleware/authenticate.js";
-import * as authController from "../../controllers/auth.controller.js";
+import validate from "../../../middleware/validate.js";
+import authenticate from "../../../middleware/authenticate.js";
+import * as authController from "../../../controllers/auth.controller.js";
 import {
   registerValidation,
   loginValidation,
@@ -9,7 +9,7 @@ import {
   resetPasswordValidation,
   refreshTokenValidation,
   verifyEmailValidation,
-} from "../../validations/auth.validation.js";
+} from "../../../validations/auth.validation.js";
 
 const router = express.Router();
 

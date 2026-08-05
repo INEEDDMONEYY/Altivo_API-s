@@ -7,7 +7,7 @@ import { rateLimiter } from "../middleware/rateLimiter.js";
 import notFound from "../middleware/notFound.js";
 import errorHandler from "../middleware/errorHandler.js";
 
-import v1Routes from "../routes/v1/index.js";
+import routes from "./routes.js";
 
 const createExpressApp = () => {
   const app = express();
@@ -47,7 +47,7 @@ const createExpressApp = () => {
   app.get("/health", (req, res) => {
     res.status(200).json({
       status: "ok",
-      service: "identity-api",
+      service: "altivo-api",
       timestamp: new Date().toISOString(),
     });
   });
@@ -57,7 +57,7 @@ const createExpressApp = () => {
    * API ROUTES
    * =========================
    */
-  app.use("/api/v1", v1Routes);
+  app.use("/api", routes);
 
   /**
    * =========================

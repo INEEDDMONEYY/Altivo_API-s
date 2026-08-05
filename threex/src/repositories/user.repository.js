@@ -1,122 +1,125 @@
 import User from "../models/User.js";
+import createBaseRepository from "../shared/database/baseRepository.js";
+
+const userBase = createBaseRepository(User, { entityName: "User" });
 
 /**
  * Create a new user
  */
-export const createUser = async (data) => {
-  return User.create(data);
+export const createUser = async (data, { session } = {}) => {
+  return userBase.create(data, { session });
 };
 
 /**
  * Find user by email (used heavily in auth)
+ *
+ * Returns null (not throw) when not found — callers should respond with a
+ * generic "invalid credentials" error rather than leaking account existence.
  */
-export const findUserByEmail = async (email) => {
-  return User.findOne({ email }).select("+password");
+export const findUserByEmail = async (email, { projection = null, session = null } = {}) => {
+  return User.findOne({ email }, projection).select("+password").session(session);
 };
 
 /**
- * Find user by ID
+ * Find user by ID (throws if not found)
  */
-export const findUserById = async (id) => {
-  return User.findById(id);
+export const findUserById = async (id, { projection, session } = {}) => {
+  return userBase.findById(id, { projection, session });
 };
 
 /**
- * Update user by ID
+ * Update user by ID (throws if not found)
  */
-export const updateUserById = async (id, update) => {
-  return User.findByIdAndUpdate(id, update, {
-    new: true,
-    runValidators: true,
-  });
+export const updateUserById = async (id, update, { session } = {}) => {
+  return userBase.updateById(id, update, { session });
 };
 
 /**
  * Delete user (soft delete recommended later, but hard delete here for base layer)
  */
-export const deleteUserById = async (id) => {
-  return User.findByIdAndDelete(id);
+export const deleteUserById = async (id, { session } = {}) => {
+  return userBase.deleteById(id, { session });
 };
 
 /**
  * Add organization membership to user
  */
-export const addUserOrganization = async (userId, organizationData) => {
-  return User.findByIdAndUpdate(
+export const addUserOrganization = async (userId, organizationData, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $push: {
         organizations: organizationData,
       },
     },
-    { new: true }
+    { session }
   );
 };
 
 /**
  * Remove organization membership from user
  */
-export const removeUserOrganization = async (userId, organizationId) => {
-  return User.findByIdAndUpdate(
+export const removeUserOrganization = async (userId, organizationId, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $pull: {
         organizations: { organizationId },
       },
     },
-    { new: true }
+    { session }
   );
 };
 
 /**
  * Increment failed login attempts
  */
-export const incrementFailedLogins = async (userId) => {
-  return User.findByIdAndUpdate(
+export const incrementFailedLogins = async (userId, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $inc: { failedLoginAttempts: 1 },
     },
-    { new: true }
+    { session }
   );
 };
 
 /**
  * Reset failed login attempts
  */
-export const resetFailedLogins = async (userId) => {
-  return User.findByIdAndUpdate(
+export const resetFailedLogins = async (userId, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $set: { failedLoginAttempts: 0, lockedUntil: null },
     },
-    { new: true }
+    { session }
   );
 };
 
 /**
  * Lock user account temporarily
  */
-export const lockUserAccount = async (userId, unlockTime) => {
-  return User.findByIdAndUpdate(
+export const lockUserAccount = async (userId, unlockTime, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $set: { lockedUntil: unlockTime },
     },
-    { new: true }
+    { session }
   );
 };
 
 /**
  * Update last login timestamp
  */
-export const updateLastLogin = async (userId) => {
-  return User.findByIdAndUpdate(
+export const updateLastLogin = async (userId, { session } = {}) => {
+  return userBase.updateById(
     userId,
     {
       $set: { lastLoginAt: new Date() },
     },
-    { new: true }
+    { session }
   );
 };
 
