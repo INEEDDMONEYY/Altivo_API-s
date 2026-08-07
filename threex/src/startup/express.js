@@ -52,6 +52,14 @@ const createExpressApp = () => {
     });
   });
 
+  // Render (and other platforms) ping "/" by default for health checks
+  app.get("/", (req, res) => {
+    res.status(200).json({
+      status: "ok",
+      service: "altivo-api",
+    });
+  });
+
   /**
    * =========================
    * API ROUTES
