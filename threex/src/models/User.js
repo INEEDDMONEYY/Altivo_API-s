@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { hashPassword } from "../utils/hash.js";
+import { USER_ROLE_VALUES } from "../constants/auth/userRoles.js";
 
 /**
  * User Schema
@@ -40,7 +41,7 @@ const userSchema = new mongoose.Schema(
      */
     role: {
       type: String,
-      enum: ["ADMIN", "BROKER", "OPERATOR", "DISPATCHER", "PILOT", "USER"],
+      enum: USER_ROLE_VALUES,
       default: "USER",
       index: true,
     },
