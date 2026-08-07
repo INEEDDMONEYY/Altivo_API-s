@@ -7,7 +7,7 @@ import {
 } from "../helpers/calculateTripTime.js";
 
 import {
-  CABIN_CLASSES,
+  CABIN_CLASS,
 } from "../../../constants/rfq/cabinClasses.js";
 
 
@@ -19,6 +19,8 @@ import {
  * - quote comparison
  * - pricing intelligence
  */
+export const calculatePricing = (args) => estimateRFQPrice(args);
+
 export const estimateRFQPrice = ({
   aircraft,
   rfq,
@@ -272,6 +274,7 @@ const determinePricePosition = (
 
 export default {
   estimateRFQPrice,
+  calculatePricing,
   calculateOperatorPrice,
   comparePrice,
   /*getAircraftHourlyRate,

@@ -232,11 +232,35 @@ const calculateDeadline = (
 
 
 
+/**
+ * Build assignment notifications for every matched operator/aircraft pair.
+ *
+ * Public alias expected by the RFQ module barrel (modules/rfq/index.js).
+ */
+export const sendRFQNotifications = ({
+  rfq,
+  matches = [],
+}) => {
+
+  return matches.map(
+    ({ operator, aircraft }) =>
+      createRFQAssignmentNotification({
+        rfq,
+        operator,
+        aircraft,
+      })
+  );
+
+};
+
+
+
 export default {
   createRFQAssignmentNotification,
   createOperatorReminderNotification,
   createEscalationNotification,
   createBrokerUpdateNotification,
   buildNotification,
+  sendRFQNotifications,
   /*calculateDeadline*/    
 };

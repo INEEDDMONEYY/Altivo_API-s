@@ -9,9 +9,20 @@ import {
 } from "../../../constants/rfq/quoteStatuses.js";
 
 
+/**
+ * Create/submit a quote
+ */
+export const createQuote = async (data) => {
+  return quoteRepository.createQuote({
+    ...data,
+    status: QUOTE_STATUS.SUBMITTED,
+    submittedAt: new Date(),
+  });
+};
+
 
 /**
- * Submit operator quote
+ * Submit operator quote (rfq/operator object variant)
  */
 export const submitQuote = async ({
   rfq,
@@ -19,7 +30,7 @@ export const submitQuote = async ({
   quoteData,
 }) => {
 
-  const quote = await quoteRepository.createQuote({
+  return createQuote({
 
     rfqId:
       rfq._id,
@@ -40,36 +51,41 @@ export const submitQuote = async ({
     currency:
       quoteData.currency || "USD",
 
-
-    status:
-      QUOTE_STATUS.SUBMITTED,
-
-
-    submittedAt:
-      new Date(),
-
   });
-
-
-  return quote;
 
 };
 
+
+/**
+ * Get quote by ID
+ */
+export const getQuoteById = async (quoteId) => {
+  return quoteRepository.findQuoteById(quoteId);
+};
 
 
 /**
  * Get quotes for broker review
  */
-export const getQuotesForRFQ = async (
-  rfqId
-) => {
-
-  return quoteRepository.findQuotesByRFQ(
-    rfqId
-  );
-
+export const getQuotesByRFQ = async (rfqId, options) => {
+  return quoteRepository.findQuotesByRFQ(rfqId, options);
 };
 
+
+/**
+ * Get quotes submitted by an operator
+ */
+export const getQuotesByOperator = async (operatorId, options) => {
+  return quoteRepository.findQuotesByOperator(operatorId, options);
+};
+
+
+/**
+ * Update quote
+ */
+export const updateQuote = async (quoteId, updates) => {
+  return quoteRepository.updateQuote(quoteId, updates);
+};
 
 
 /**
@@ -98,83 +114,35 @@ export const evaluateQuote = ({
 /**
  * Accept quote
  */
-export const acceptQuote = async (
-  quoteId
-) => {
-
-
-  return quoteRepository.acceptQuote(
-    quoteId
-  );
-
+export const acceptQuote = async (quoteId) => {
+  return quoteRepository.acceptQuote(quoteId);
 };
 
 
 
 /**
- * Reject quote
+ * Decline quote
  */
-export const rejectQuote = async (
-  quoteId
-) => {
-
-  return quoteRepository.rejectQuote(
-    quoteId
-  );
-
+export const declineQuote = async (quoteId) => {
+  return quoteRepository.rejectQuote(quoteId);
 };
 
 
 
 /**
- * Create quote revision
- *
- * Used when operator changes:
- * - price
- * - aircraft
- * - schedule
+ * Get quote revision history
  */
-export const createRevision = async ({
-  quoteId,
-  changes,
-  reason,
-}) => {
-
-
-  return quoteRepository.createQuoteRevision({
-
-    quoteId,
-
-
-    changes,
-
-
-    reason,
-
-
-    createdAt:
-      new Date(),
-
-  });
-
+export const getQuoteRevisions = async (quoteId, options) => {
+  return quoteRepository.findQuoteRevisions(quoteId, options);
 };
 
 
 
 /**
- * Update quote status
+ * Archive quote
  */
-export const updateQuoteStatus = async ({
-  quoteId,
-  status,
-}) => {
-
-
-  return quoteRepository.updateQuoteStatus(
-    quoteId,
-    status
-  );
-
+export const archiveQuote = async (quoteId) => {
+  return quoteRepository.archiveQuote(quoteId);
 };
 
 
@@ -208,12 +176,16 @@ export const selectBestQuote = (
 
 
 export default {
+  createQuote,
   submitQuote,
-  getQuotesForRFQ,
+  getQuoteById,
+  getQuotesByRFQ,
+  getQuotesByOperator,
+  updateQuote,
   evaluateQuote,
   acceptQuote,
-  rejectQuote,
-  createRevision,
-  updateQuoteStatus,
+  declineQuote,
+  getQuoteRevisions,
+  archiveQuote,
   selectBestQuote,
 };

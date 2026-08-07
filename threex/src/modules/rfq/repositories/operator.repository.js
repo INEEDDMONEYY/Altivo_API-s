@@ -24,6 +24,21 @@ export const findOperatorById = async (operatorId, { session } = {}) => {
 
 
 /**
+ * Find operators by a list of IDs (e.g. an RFQ's matchedOperators)
+ */
+export const findOperatorsByIds = async (operatorIds = [], { session } = {}) => {
+  if (!operatorIds.length) return [];
+
+  const { data } = await operatorBase.paginate(
+    { _id: { $in: operatorIds } },
+    { limit: operatorIds.length, session }
+  );
+
+  return data;
+};
+
+
+/**
  * Find all active operators
  */
 export const findActiveOperators = async ({ page, limit, session } = {}) => {
@@ -151,6 +166,7 @@ export const updateResponseMetrics = async (
 export default {
   createOperator,
   findOperatorById,
+  findOperatorsByIds,
   findActiveOperators,
   findOperatorsByRegion,
   findOperatorsByAircraftCategory,

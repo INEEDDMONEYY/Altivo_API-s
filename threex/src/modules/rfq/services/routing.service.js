@@ -4,7 +4,7 @@ import {
 } from "./availability.service.js";
 
 import {
-  SOURCING_TYPES,
+  SOURCING_TYPE,
 } from "../../../constants/rfq/sourcingTypes.js";
 
 import {
@@ -97,7 +97,7 @@ const buildRoutingStrategy = (
 
     sourcingType:
       rfq.sourcingType ||
-      SOURCING_TYPES.AUTOMATIC,
+      SOURCING_TYPE.NETWORK,
 
 
     operators:
@@ -131,6 +131,13 @@ const buildRoutingStrategy = (
   };
 
 };
+
+
+
+/**
+ * Public alias expected by the RFQ module barrel (modules/rfq/index.js).
+ */
+export const routeRFQ = createRoutingPlan;
 
 
 
@@ -179,6 +186,7 @@ export const shouldEscalate = ({
 
 export default {
   createRoutingPlan,
+  routeRFQ: createRoutingPlan,
   escalateRouting,
   shouldEscalate,
   /*buildRoutingStrategy*/
